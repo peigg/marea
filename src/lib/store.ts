@@ -36,7 +36,11 @@ export const useMareaStore = create<MareaState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      // Subir la versión al cambiar los datos seed persistidos (pedidos, pagos,
+      // catálogo): sin `migrate`, zustand descarta el estado viejo y la demo
+      // vuelve al seed nuevo. Es lo que se quiere aquí; un navegador que ya la
+      // abrió antes seguiría enseñando pedidos y estados de pago caducados.
+      version: 2,
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
       // Solo datos: las acciones se recrean en cada arranque.
