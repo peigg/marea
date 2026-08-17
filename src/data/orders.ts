@@ -142,9 +142,24 @@ const SEEDS: SeedPedido[] = [
     franjaHoraria: FRANJAS_HORARIAS[0],
     creadoEl: '2026-08-17T07:55:00.000Z',
   },
+  // Segundo pedido del vendedor demo, recién entrado: sin él, el panel vendedor
+  // arranca sin ningún pedido accionable (el otro ya va "en camino") y el guion
+  // de la demo no puede enseñar el ciclo de estados completo.
+  {
+    id: 'PED-2026-0006',
+    vendedorId: 'ven-ribeira',
+    estado: 'confirmado',
+    lineas: [
+      ['prod-rodaballo', 1],
+      ['prod-lubina', 1],
+    ],
+    direccionId: 'dir-oleiros',
+    franjaHoraria: FRANJAS_HORARIAS[1],
+    creadoEl: '2026-08-17T09:30:00.000Z',
+  },
 ];
 
-/** 5 pedidos seed: los 4 estados representados y 2 entregados con valoración. */
+/** 6 pedidos seed: los 4 estados representados y 2 entregados con valoración. */
 export const PEDIDOS: Pedido[] = SEEDS.map(construir);
 
 export const PAGOS: Pago[] = PEDIDOS.map((pedido, i) => ({
