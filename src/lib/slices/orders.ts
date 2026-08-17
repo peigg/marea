@@ -1,0 +1,171 @@
+import { PAGOS, PEDIDOS, VALORACIONES, direccionPorId, vendedorPorId } from '@/data';
+import { COMISION_B2C_PCT } from '@/data/config';
+import { siguienteEstado } from '../estados';
+import {
+  calcularComision,
+  calcularGastosEnvio,
+  calcularLiquidacion,
+  calcularSubtotalLinea,
+  redondear2,
+} from '../pricing';
+import type { LineaPedido, NuevaValoracion, Pago, Pedido, Valoracion } from '../types';
+import type { MareaSlice } from './base';
+
+export interface OrdersState {
+  pedidos: Pedido[];
+  pagos: Pago[];
+  valoraciones: Valoracion[];
+}
+
+export interface OrdersActions {
+  /**
+   * Cierra el carrito como pedido 'confirmado': crea el pago simulado,
+   * descuenta stock del catálogo y vacía el carrito. `null` si no hay nada que cobrar.
+   */
+  checkout: (direccionId: string, franjaHoraria: string) => Pedido | null;
+  /** Avanza al siguiente estado y anota el salto en `historialEstados`. */
+  advanceOrder: (pedidoId: string) => void;
+  /** Solo se puede valorar un pedido entregado. */
+  addReview: (input: NuevaValoracion) => Valoracion | null;
+}
+
+export type OrdersSlice = OrdersState & OrdersActions;
+
+export function estadoInicialOrders(): OrdersState {
+  return {
+    pedidos: PEDIDOS.map((p) => ({ ...p })),
+    pagos: PAGOS.map((p) => ({ ...p })),
+    valoraciones: VALORACIONES.map((v) => ({ ...v })),
+  };
+}
+
+/** Siguiente identificador correlativo del año en curso: "PED-2026-0006". */
+function nuevoIdPedido(pedidos: Pedido[]): string {
+  const anio = new Date().getFullYear();
+  const prefijo = `PED-${anio}-`;
+  const ultimo = pedidos
+    .filter((p) => p.id.startsWith(prefijo))
+    .reduce((max, p) => Math.max(max, Number(p.id.slice(prefijo.length)) || 0), 0);
+  return `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
+}
+
+export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
+  ...estadoInicialOrders(),
+
+  checkout: (direccionId, franjaHoraria) => {
+    const { lineas, vendedorId, productos, usuarioId, pedidos } = get();
+    if (!lineas.length || !vendedorId) return null;
+
+    const direccionEntrega = direccionPorId(direccionId);
+    if (!direccionEntrega) return null;
+
+    const lineasPedido: LineaPedido[] = [];
+    for (const linea of lineas) {
+      const producto = productos.find((p) => p.id === linea.productoId);
+      if (!producto) continue;
+      lineasPedido.push({
+        productoId: producto.id,
+        nombreComercial: producto.nombreComercial,
+        cantidad: linea.cantidad,
+        unidad: producto.unidadVenta,
+        precioUnitario: producto.precio,
+        subtotal: calcularSubtotalLinea(producto.precio, linea.cantidad),
+      });
+    }
+    if (!lineasPedido.length) return null;
+
+    const subtotal = redondear2(lineasPedido.reduce((acc, l) => acc + l.subtotal, 0));
+    const gastosEnvio = calcularGastosEnvio(subtotal);
+    const total = redondear2(subtotal + gastosEnvio);
+    const comisionPct = vendedorPorId(vendedorId)?.comisionPct ?? COMISION_B2C_PCT;
+    const comisionImporte = calcularComision(total, comisionPct);
+    const creadoEl = new Date().toISOString();
+
+    const pedido: Pedido = {
+      id: nuevoIdPedido(pedidos),
+      usuarioId,
+      vendedorId,
+      estado: 'confirmado',
+      historialEstados: [{ estado: 'confirmado', fecha: creadoEl }],
+      lineas: lineasPedido,
+      direccionEntrega,
+      franjaHoraria,
+      subtotal,
+      gastosEnvio,
+      total,
+      comisionPct,
+      comisionImporte,
+      creadoEl,
+    };
+
+    const pago: Pago = {
+      id: `PAG-${pedido.id.slice(4)}`,
+      pedidoId: pedido.id,
+      importe: total,
+      estado: 'pagado',
+      transaccionId: `tx_demo_${pedido.id.toLowerCase().replaceAll('-', '')}`,
+      liquidacionVendedor: calcularLiquidacion(total, comisionImporte),
+    };
+
+    const vendidas = new Map(lineasPedido.map((l) => [l.productoId, l.cantidad]));
+
+    set((state) => ({
+      pedidos: [pedido, ...state.pedidos],
+      pagos: [pago, ...state.pagos],
+      productos: state.productos.map((p) =>
+        vendidas.has(p.id)
+          ? { ...p, stock: Math.max(0, p.stock - (vendidas.get(p.id) ?? 0)) }
+          : p,
+      ),
+      lineas: [],
+      vendedorId: null,
+    }));
+
+    return pedido;
+  },
+
+  advanceOrder: (pedidoId) => {
+    set((state) => ({
+      pedidos: state.pedidos.map((pedido) => {
+        if (pedido.id !== pedidoId) return pedido;
+        const siguiente = siguienteEstado(pedido.estado);
+        if (!siguiente) return pedido;
+        return {
+          ...pedido,
+          estado: siguiente,
+          historialEstados: [
+            ...pedido.historialEstados,
+            { estado: siguiente, fecha: new Date().toISOString() },
+          ],
+        };
+      }),
+      pagos: state.pagos.map((pago) => {
+        if (pago.pedidoId !== pedidoId) return pago;
+        const pedido = state.pedidos.find((p) => p.id === pedidoId);
+        const siguiente = pedido ? siguienteEstado(pedido.estado) : null;
+        if (siguiente !== 'entregado') return pago;
+        return { ...pago, estado: 'liquidado' };
+      }),
+    }));
+  },
+
+  addReview: ({ pedidoId, puntuacion, comentario, productoId }) => {
+    const { pedidos, usuarioId, valoraciones } = get();
+    const pedido = pedidos.find((p) => p.id === pedidoId);
+    if (!pedido || pedido.estado !== 'entregado') return null;
+
+    const valoracion: Valoracion = {
+      id: `val-${pedidoId.toLowerCase()}-${valoraciones.length + 1}`,
+      pedidoId,
+      usuarioId,
+      vendedorId: pedido.vendedorId,
+      productoId,
+      puntuacion,
+      comentario,
+      fecha: new Date().toISOString(),
+    };
+
+    set((state) => ({ valoraciones: [valoracion, ...state.valoraciones] }));
+    return valoracion;
+  },
+});
