@@ -7,7 +7,7 @@ import {
   redondear2,
 } from '@/lib/pricing';
 import type { EstadoPedido, LineaPedido, Pago, Pedido } from '@/lib/types';
-import { FRANJAS_HORARIAS } from './config';
+import { FRANJAS_HORARIAS, VENDEDOR_DEMO_ID } from './config';
 import { PRODUCTOS } from './products';
 import { USUARIO } from './users';
 import { VENDEDORES } from './vendors';
@@ -147,7 +147,7 @@ const SEEDS: SeedPedido[] = [
   // de la demo no puede enseñar el ciclo de estados completo.
   {
     id: 'PED-2026-0006',
-    vendedorId: 'ven-ribeira',
+    vendedorId: VENDEDOR_DEMO_ID,
     estado: 'confirmado',
     lineas: [
       ['prod-rodaballo', 1],
