@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useMareaStore } from './store';
 
 /**
@@ -8,16 +8,15 @@ import { useMareaStore } from './store';
  * ha volcado localStorage en el store. Los componentes que pintan datos
  * persistidos (carrito, pedidos, catálogo editado) deben mostrar un skeleton
  * mientras sea `false`: es lo que evita el error de hidratación.
+ *
+ * Se lee con `useSyncExternalStore` para que React vuelva a consultar el estado
+ * justo después de suscribirse, sin perder la rehidratación si terminó antes de
+ * montar el componente.
  */
 export function useHydrated(): boolean {
-  const [hidratado, setHidratado] = useState(false);
-
-  useEffect(() => {
-    const cancelar = useMareaStore.persist.onFinishHydration(() => setHidratado(true));
-    // Por si la rehidratación terminó antes de montar este componente.
-    if (useMareaStore.persist.hasHydrated()) setHidratado(true);
-    return cancelar;
-  }, []);
-
-  return hidratado;
+  return useSyncExternalStore(
+    (alCambiar) => useMareaStore.persist.onFinishHydration(alCambiar),
+    () => useMareaStore.persist.hasHydrated(),
+    () => false,
+  );
 }

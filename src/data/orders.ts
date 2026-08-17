@@ -7,6 +7,7 @@ import {
   redondear2,
 } from '@/lib/pricing';
 import type { EstadoPedido, LineaPedido, Pago, Pedido } from '@/lib/types';
+import { FRANJAS_HORARIAS } from './config';
 import { PRODUCTOS } from './products';
 import { USUARIO } from './users';
 import { VENDEDORES } from './vendors';
@@ -88,7 +89,7 @@ const SEEDS: SeedPedido[] = [
       ['prod-necora', 1],
     ],
     direccionId: 'dir-coruna',
-    franjaHoraria: 'Mañana 10:00–14:00',
+    franjaHoraria: FRANJAS_HORARIAS[0],
     creadoEl: '2026-08-04T09:20:00.000Z',
   },
   {
@@ -100,7 +101,7 @@ const SEEDS: SeedPedido[] = [
       ['prod-mejillon', 2],
     ],
     direccionId: 'dir-oleiros',
-    franjaHoraria: 'Tarde 17:00–21:00',
+    franjaHoraria: FRANJAS_HORARIAS[1],
     creadoEl: '2026-08-08T16:05:00.000Z',
   },
   {
@@ -112,7 +113,7 @@ const SEEDS: SeedPedido[] = [
       ['prod-pulpo-ria', 1],
     ],
     direccionId: 'dir-coruna',
-    franjaHoraria: 'Mañana 10:00–14:00',
+    franjaHoraria: FRANJAS_HORARIAS[0],
     creadoEl: '2026-08-15T08:40:00.000Z',
   },
   {
@@ -125,7 +126,7 @@ const SEEDS: SeedPedido[] = [
       ['prod-bocarte', 2],
     ],
     direccionId: 'dir-coruna',
-    franjaHoraria: 'Tarde 17:00–21:00',
+    franjaHoraria: FRANJAS_HORARIAS[1],
     creadoEl: '2026-08-16T10:12:00.000Z',
   },
   {
@@ -138,7 +139,7 @@ const SEEDS: SeedPedido[] = [
       ['prod-salmonete', 1],
     ],
     direccionId: 'dir-oleiros',
-    franjaHoraria: 'Mañana 10:00–14:00',
+    franjaHoraria: FRANJAS_HORARIAS[0],
     creadoEl: '2026-08-17T07:55:00.000Z',
   },
 ];
