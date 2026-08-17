@@ -9,7 +9,7 @@ import {
   EmptyState,
   StatusBadge,
 } from '@/components/ui';
-import { vendedorPorId } from '@/data';
+import { VENDEDOR_DEMO_ID, vendedorPorId } from '@/data';
 import { cantidadConUnidad, eur, fechaCorta } from '@/lib/format';
 import { usePedido } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
@@ -106,6 +106,13 @@ export default function ConfirmacionPage(props: PageProps<'/confirmacion/[id]'>)
       <ButtonLink href={`/pedidos/${pedido.id}`} ancho>
         Seguir mi pedido
       </ButtonLink>
+      {pedido.vendedorId === VENDEDOR_DEMO_ID && (
+        // Puente del guion de la demo: el pedido acaba de entrar en el panel del
+        // vendedor simulado, así que se puede enseñar la otra superficie sin salir.
+        <ButtonLink href="/vendor/pedidos" variante="fantasma" ancho>
+          Ver cómo lo recibe el vendedor →
+        </ButtonLink>
+      )}
       <ButtonLink href="/inicio" variante="fantasma" ancho>
         Volver al inicio
       </ButtonLink>

@@ -1,6 +1,15 @@
 import type { Vendedor } from '@/lib/types';
 
-/** 6 vendedores seed: lonjas reales del Cantábrico y las rías gallegas. */
+/**
+ * 6 vendedores seed: lonjas reales del Cantábrico y las rías gallegas.
+ *
+ * `numValoraciones` está a escala de demo (20–40) a propósito, no a escala de
+ * marketplace real: la nota que se pinta combina este histórico con lo que se
+ * valore durante la sesión (ver `src/lib/valoraciones.ts`), y con cientos de
+ * valoraciones detrás una nueva no movería la media de forma perceptible.
+ * Cada `valoracionMedia × numValoraciones` da un entero: la suma de puntuaciones
+ * del histórico es coherente.
+ */
 export const VENDEDORES: Vendedor[] = [
   {
     id: 'ven-ribeira',
@@ -13,7 +22,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 4471',
     valoracionMedia: 4.8,
-    numValoraciones: 214,
+    numValoraciones: 35,
     comisionPct: 12,
     suscripcion: 'pro',
   },
@@ -28,7 +37,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 8802',
     valoracionMedia: 4.7,
-    numValoraciones: 168,
+    numValoraciones: 30,
     comisionPct: 12,
     suscripcion: 'pro',
   },
@@ -43,7 +52,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 1936',
     valoracionMedia: 4.6,
-    numValoraciones: 132,
+    numValoraciones: 25,
     comisionPct: 11,
     suscripcion: 'basico',
   },
@@ -58,7 +67,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 5510',
     valoracionMedia: 4.9,
-    numValoraciones: 301,
+    numValoraciones: 40,
     comisionPct: 14,
     suscripcion: 'pro',
   },
@@ -73,7 +82,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 2264',
     valoracionMedia: 4.5,
-    numValoraciones: 97,
+    numValoraciones: 22,
     comisionPct: 10,
     suscripcion: 'basico',
   },
@@ -88,7 +97,7 @@ export const VENDEDORES: Vendedor[] = [
     verificado: true,
     ibanEnmascarado: 'ES·· ···· ···· ···· 7318',
     valoracionMedia: 4.4,
-    numValoraciones: 76,
+    numValoraciones: 20,
     comisionPct: 11,
     suscripcion: 'basico',
   },

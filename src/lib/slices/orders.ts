@@ -1,6 +1,6 @@
 import { PAGOS, PEDIDOS, VALORACIONES, direccionPorId, vendedorPorId } from '@/data';
 import { COMISION_B2C_PCT } from '@/data/config';
-import { siguienteEstado } from '../estados';
+import { estadoPagoPara, siguienteEstado } from '../estados';
 import {
   calcularComision,
   calcularGastosEnvio,
@@ -8,7 +8,14 @@ import {
   calcularSubtotalLinea,
   redondear2,
 } from '../pricing';
-import type { LineaPedido, NuevaValoracion, Pago, Pedido, Valoracion } from '../types';
+import type {
+  LineaPedido,
+  NuevaValoracion,
+  Pago,
+  Pedido,
+  ResultadoCheckout,
+  Valoracion,
+} from '../types';
 import type { MareaSlice } from './base';
 
 export interface OrdersState {
@@ -20,9 +27,11 @@ export interface OrdersState {
 export interface OrdersActions {
   /**
    * Cierra el carrito como pedido 'confirmado': crea el pago simulado,
-   * descuenta stock del catálogo y vacía el carrito. `null` si no hay nada que cobrar.
+   * descuenta stock del catálogo y vacía el carrito. Antes revalida contra el
+   * catálogo que cada línea siga disponible y con stock suficiente; si alguna
+   * no lo está, aborta sin tocar nada y devuelve el motivo.
    */
-  checkout: (direccionId: string, franjaHoraria: string) => Pedido | null;
+  checkout: (direccionId: string, franjaHoraria: string) => ResultadoCheckout;
   /** Avanza al siguiente estado y anota el salto en `historialEstados`. */
   advanceOrder: (pedidoId: string) => void;
   /** Solo se puede valorar un pedido entregado. */
@@ -54,15 +63,23 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
 
   checkout: (direccionId, franjaHoraria) => {
     const { lineas, vendedorId, productos, usuarioId, pedidos } = get();
-    if (!lineas.length || !vendedorId) return null;
+    if (!lineas.length || !vendedorId) return { ok: false, motivo: 'carrito_vacio' };
 
     const direccionEntrega = direccionPorId(direccionId);
-    if (!direccionEntrega) return null;
+    if (!direccionEntrega) return { ok: false, motivo: 'direccion_desconocida' };
 
     const lineasPedido: LineaPedido[] = [];
     for (const linea of lineas) {
       const producto = productos.find((p) => p.id === linea.productoId);
-      if (!producto) continue;
+      if (!producto) {
+        return { ok: false, motivo: 'producto_desconocido', productoId: linea.productoId };
+      }
+      if (!producto.disponibleHoy) {
+        return { ok: false, motivo: 'no_disponible', productoId: producto.id };
+      }
+      if (producto.stock < linea.cantidad) {
+        return { ok: false, motivo: 'sin_stock', productoId: producto.id };
+      }
       lineasPedido.push({
         productoId: producto.id,
         nombreComercial: producto.nombreComercial,
@@ -72,7 +89,6 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
         subtotal: calcularSubtotalLinea(producto.precio, linea.cantidad),
       });
     }
-    if (!lineasPedido.length) return null;
 
     const subtotal = redondear2(lineasPedido.reduce((acc, l) => acc + l.subtotal, 0));
     const gastosEnvio = calcularGastosEnvio(subtotal);
@@ -102,7 +118,7 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
       id: `PAG-${pedido.id.slice(4)}`,
       pedidoId: pedido.id,
       importe: total,
-      estado: 'pagado',
+      estado: estadoPagoPara(pedido.estado),
       transaccionId: `tx_demo_${pedido.id.toLowerCase().replaceAll('-', '')}`,
       liquidacionVendedor: calcularLiquidacion(total, comisionImporte),
     };
@@ -112,41 +128,43 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
     set((state) => ({
       pedidos: [pedido, ...state.pedidos],
       pagos: [pago, ...state.pagos],
+      // Cada línea se validó contra el stock arriba: la resta nunca baja de 0.
       productos: state.productos.map((p) =>
-        vendidas.has(p.id)
-          ? { ...p, stock: Math.max(0, p.stock - (vendidas.get(p.id) ?? 0)) }
-          : p,
+        vendidas.has(p.id) ? { ...p, stock: p.stock - (vendidas.get(p.id) ?? 0) } : p,
       ),
       lineas: [],
       vendedorId: null,
     }));
 
-    return pedido;
+    return { ok: true, pedido };
   },
 
   advanceOrder: (pedidoId) => {
-    set((state) => ({
-      pedidos: state.pedidos.map((pedido) => {
-        if (pedido.id !== pedidoId) return pedido;
-        const siguiente = siguienteEstado(pedido.estado);
-        if (!siguiente) return pedido;
-        return {
-          ...pedido,
-          estado: siguiente,
-          historialEstados: [
-            ...pedido.historialEstados,
-            { estado: siguiente, fecha: new Date().toISOString() },
-          ],
-        };
-      }),
-      pagos: state.pagos.map((pago) => {
-        if (pago.pedidoId !== pedidoId) return pago;
-        const pedido = state.pedidos.find((p) => p.id === pedidoId);
-        const siguiente = pedido ? siguienteEstado(pedido.estado) : null;
-        if (siguiente !== 'entregado') return pago;
-        return { ...pago, estado: 'liquidado' };
-      }),
-    }));
+    set((state) => {
+      const actual = state.pedidos.find((p) => p.id === pedidoId);
+      const siguiente = actual ? siguienteEstado(actual.estado) : null;
+      if (!siguiente) return {};
+
+      return {
+        pedidos: state.pedidos.map((pedido) =>
+          pedido.id === pedidoId
+            ? {
+                ...pedido,
+                estado: siguiente,
+                historialEstados: [
+                  ...pedido.historialEstados,
+                  { estado: siguiente, fecha: new Date().toISOString() },
+                ],
+              }
+            : pedido,
+        ),
+        // El pago acompaña al pedido en TODOS los saltos, con la misma tabla que
+        // usan los datos seed: nunca se queda desfasado a mitad del ciclo.
+        pagos: state.pagos.map((pago) =>
+          pago.pedidoId === pedidoId ? { ...pago, estado: estadoPagoPara(siguiente) } : pago,
+        ),
+      };
+    });
   },
 
   addReview: ({ pedidoId, puntuacion, comentario, productoId }) => {

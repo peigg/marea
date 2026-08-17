@@ -1,4 +1,4 @@
-import { SECUENCIA_ESTADOS, indiceEstado } from '@/lib/estados';
+import { SECUENCIA_ESTADOS, estadoPagoPara, indiceEstado } from '@/lib/estados';
 import {
   calcularComision,
   calcularGastosEnvio,
@@ -7,7 +7,7 @@ import {
   redondear2,
 } from '@/lib/pricing';
 import type { EstadoPedido, LineaPedido, Pago, Pedido } from '@/lib/types';
-import { FRANJAS_HORARIAS } from './config';
+import { FRANJAS_HORARIAS, VENDEDOR_DEMO_ID } from './config';
 import { PRODUCTOS } from './products';
 import { USUARIO } from './users';
 import { VENDEDORES } from './vendors';
@@ -142,23 +142,31 @@ const SEEDS: SeedPedido[] = [
     franjaHoraria: FRANJAS_HORARIAS[0],
     creadoEl: '2026-08-17T07:55:00.000Z',
   },
+  // Segundo pedido del vendedor demo, recién entrado: sin él, el panel vendedor
+  // arranca sin ningún pedido accionable (el otro ya va "en camino") y el guion
+  // de la demo no puede enseñar el ciclo de estados completo.
+  {
+    id: 'PED-2026-0006',
+    vendedorId: VENDEDOR_DEMO_ID,
+    estado: 'confirmado',
+    lineas: [
+      ['prod-rodaballo', 1],
+      ['prod-lubina', 1],
+    ],
+    direccionId: 'dir-oleiros',
+    franjaHoraria: FRANJAS_HORARIAS[1],
+    creadoEl: '2026-08-17T09:30:00.000Z',
+  },
 ];
 
-/** 5 pedidos seed: los 4 estados representados y 2 entregados con valoración. */
+/** 6 pedidos seed: los 4 estados representados y 2 entregados con valoración. */
 export const PEDIDOS: Pedido[] = SEEDS.map(construir);
-
-const ESTADO_PAGO = {
-  confirmado: 'pagado',
-  preparando: 'pendiente_liquidacion',
-  en_camino: 'pendiente_liquidacion',
-  entregado: 'liquidado',
-} as const satisfies Record<EstadoPedido, Pago['estado']>;
 
 export const PAGOS: Pago[] = PEDIDOS.map((pedido, i) => ({
   id: `PAG-2026-${String(i + 1).padStart(4, '0')}`,
   pedidoId: pedido.id,
   importe: pedido.total,
-  estado: ESTADO_PAGO[pedido.estado],
+  estado: estadoPagoPara(pedido.estado),
   transaccionId: `tx_demo_${pedido.id.toLowerCase().replaceAll('-', '')}`,
   liquidacionVendedor: calcularLiquidacion(pedido.total, pedido.comisionImporte),
 }));
