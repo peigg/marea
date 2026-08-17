@@ -5,7 +5,7 @@ import { ProductCard, SkeletonLista } from '@/components/buyer';
 import { Badge, ButtonLink, Card, EmptyState, LonjaBadge, Stars } from '@/components/ui';
 import { vendedorPorId } from '@/data';
 import { fechaCorta } from '@/lib/format';
-import { useProductosDeVendedor, useValoracionesDeVendedor } from '@/lib/store';
+import { useNotaVendedor, useProductosDeVendedor, useValoracionesDeVendedor } from '@/lib/store';
 import { useHydrated } from '@/lib/useHydrated';
 
 /**
@@ -19,6 +19,7 @@ export default function VendedorPage(props: PageProps<'/vendedor/[id]'>) {
   const vendedor = vendedorPorId(id);
   const productos = useProductosDeVendedor(id);
   const valoraciones = useValoracionesDeVendedor(id);
+  const nota = useNotaVendedor(vendedor);
 
   if (!vendedor) {
     return (
@@ -43,10 +44,12 @@ export default function VendedorPage(props: PageProps<'/vendedor/[id]'>) {
           )}
         </div>
         <LonjaBadge lonja={vendedor.lonja} zona={vendedor.zona} className="self-start" />
-        <p className="flex items-center gap-2 text-sm text-tinta-suave">
-          <Stars puntuacion={vendedor.valoracionMedia} mostrarNumero tamano="sm" />
-          <span>({vendedor.numValoraciones} valoraciones)</span>
-        </p>
+        {nota.media !== null && (
+          <p className="flex items-center gap-2 text-sm text-tinta-suave">
+            <Stars puntuacion={nota.media} mostrarNumero tamano="sm" />
+            <span>({nota.num} valoraciones)</span>
+          </p>
+        )}
         <p className="text-sm text-tinta-suave">{vendedor.descripcion}</p>
       </header>
 

@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { Badge, LonjaBadge, Stars } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { useNotaVendedor } from '@/lib/store';
 import type { Vendedor } from '@/lib/types';
 
 /** Tarjeta de proveedor en la búsqueda: zona y valoración media a la vista (C4). */
@@ -11,6 +14,8 @@ export function VendorCard({
   vendedor: Vendedor;
   className?: string;
 }) {
+  const nota = useNotaVendedor(vendedor);
+
   return (
     <Link
       href={`/vendedor/${vendedor.id}`}
@@ -32,10 +37,12 @@ export function VendorCard({
 
       <p className="line-clamp-2 text-sm text-tinta-suave">{vendedor.descripcion}</p>
 
-      <p className="flex items-center gap-2 text-sm text-tinta-suave">
-        <Stars puntuacion={vendedor.valoracionMedia} mostrarNumero tamano="sm" />
-        <span>({vendedor.numValoraciones} valoraciones)</span>
-      </p>
+      {nota.media !== null && (
+        <p className="flex items-center gap-2 text-sm text-tinta-suave">
+          <Stars puntuacion={nota.media} mostrarNumero tamano="sm" />
+          <span>({nota.num} valoraciones)</span>
+        </p>
+      )}
     </Link>
   );
 }

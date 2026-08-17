@@ -6,6 +6,7 @@ import { calcularLiquidacion, redondear2 } from '@/lib/pricing';
 import { useHydrated } from '@/lib/useHydrated';
 import {
   useMareaStore,
+  useNotaVendedor,
   usePedidosDeVendedor,
   useValoracionesDeVendedor,
   useVendedorActivo,
@@ -46,6 +47,7 @@ export default function VentasPage() {
   const pedidos = usePedidosDeVendedor(vendedor.id);
   const pagos = useMareaStore((s) => s.pagos);
   const valoraciones = useValoracionesDeVendedor(vendedor.id);
+  const nota = useNotaVendedor(vendedor);
 
   const filas = useMemo(
     () =>
@@ -70,17 +72,13 @@ export default function VentasPage() {
       filas.reduce((acc, f) => acc + f.pedido.comisionImporte, 0),
     );
     const liquidacionTotal = redondear2(filas.reduce((acc, f) => acc + f.liquidacion, 0));
-    const mediaValoraciones = valoraciones.length
-      ? valoraciones.reduce((acc, v) => acc + v.puntuacion, 0) / valoraciones.length
-      : null;
     return {
       ventasTotales,
       comisionTotal,
       liquidacionTotal,
       ticketMedio: filas.length ? redondear2(ventasTotales / filas.length) : 0,
-      mediaValoraciones,
     };
-  }, [filas, valoraciones]);
+  }, [filas]);
 
   const valoracionesOrdenadas = useMemo(
     () => [...valoraciones].sort((a, b) => b.fecha.localeCompare(a.fecha)),
@@ -123,13 +121,11 @@ export default function VentasPage() {
             <StatCard
               icono="⭐"
               etiqueta="Valoración media"
-              valor={
-                kpis.mediaValoraciones === null ? '—' : numero(redondear2(kpis.mediaValoraciones))
-              }
+              valor={nota.media === null ? '—' : numero(nota.media)}
               detalle={
-                valoraciones.length
-                  ? `Sobre ${numero(valoraciones.length)} valoraciones en el panel`
-                  : 'Todavía sin valoraciones'
+                nota.media === null
+                  ? 'Todavía sin valoraciones'
+                  : `Sobre ${numero(nota.num)} valoraciones, histórico incluido`
               }
             />
           </section>

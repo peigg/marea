@@ -14,6 +14,8 @@ import { createOrdersSlice } from './slices/orders';
 import type { SessionSlice } from './slices/session';
 import { createSessionSlice } from './slices/session';
 import type { LineaCarrito, Producto, ResumenCarrito, Vendedor } from './types';
+import type { NotaVendedor } from './valoraciones';
+import { notaVendedor } from './valoraciones';
 
 /** Estado completo: los 4 slices del plan combinados en un único store. */
 export type MareaState = SessionSlice & CatalogSlice & CartSlice & OrdersSlice;
@@ -132,6 +134,19 @@ export function useValoracionesDeVendedor(vendedorId: string) {
   return useMemo(
     () => valoraciones.filter((v) => v.vendedorId === vendedorId),
     [valoraciones, vendedorId],
+  );
+}
+
+/**
+ * Nota del vendedor combinada (histórico + valoraciones de la demo). Todas las
+ * superficies que la pintan pasan por aquí para enseñar el mismo número.
+ * Acepta `undefined` para poder llamarse antes de comprobar si el vendedor existe.
+ */
+export function useNotaVendedor(vendedor: Vendedor | undefined): NotaVendedor {
+  const valoraciones = useMareaStore((s) => s.valoraciones);
+  return useMemo(
+    () => (vendedor ? notaVendedor(vendedor, valoraciones) : { media: null, num: 0 }),
+    [vendedor, valoraciones],
   );
 }
 
