@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
+/*
+  MAREA — identidad visual "Atlantico".
+  Todos los colores de la demo salen de aqui: ningun componente escribe hex sueltos.
+  La demo es solo modo claro (sin prefers-color-scheme) para que capturas y
+  presentaciones a stakeholders sean deterministas.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Marca */
+  --marea: #0b4a63; /* azul atlantico — primario */
+  --coral: #f26b4e; /* coral salmon — CTAs */
+  --hielo: #f5f9fa; /* fondo base */
+  --espuma: #ddf0ea; /* superficies secundarias */
+  --tinta: #0f2430; /* texto principal */
+
+  /* Derivados (hover, bordes, texto secundario) */
+  --marea-hondo: #073a4e;
+  --coral-hondo: #d9563b;
+  --tinta-suave: #4a6572;
+  --borde: #d3e3e9;
+  --peligro: #b91c1c;
+
+  /* Gama marina para los gradientes generados de <ProductImage> */
+  --gama-1: #0b4a63;
+  --gama-2: #12657f;
+  --gama-3: #1a7f8c;
+  --gama-4: #2a9d8f;
+  --gama-5: #4fb3a3;
+  --gama-6: #7fc8bc;
+
+  /* Estados de pedido */
+  --estado-confirmado: #2779a7;
+  --estado-preparando: #d97706;
+  --estado-en-camino: #0e7490;
+  --estado-entregado: #15803d;
+
+  --background: var(--hielo);
+  --foreground: var(--tinta);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-marea: var(--marea);
+  --color-marea-hondo: var(--marea-hondo);
+  --color-coral: var(--coral);
+  --color-coral-hondo: var(--coral-hondo);
+  --color-hielo: var(--hielo);
+  --color-espuma: var(--espuma);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-borde: var(--borde);
+  --color-peligro: var(--peligro);
+
+  --color-gama-1: var(--gama-1);
+  --color-gama-2: var(--gama-2);
+  --color-gama-3: var(--gama-3);
+  --color-gama-4: var(--gama-4);
+  --color-gama-5: var(--gama-5);
+  --color-gama-6: var(--gama-6);
+
+  --color-estado-confirmado: var(--estado-confirmado);
+  --color-estado-preparando: var(--estado-preparando);
+  --color-estado-en-camino: var(--estado-en-camino);
+  --color-estado-entregado: var(--estado-entregado);
+
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-fraunces);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
 }
