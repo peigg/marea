@@ -1,0 +1,196 @@
+
+MAREA
+(nombre provisional)
+Bases de Negocio y Alcance Funcional
+Marketplace de pescado y marisco fresco y congelado con origen en lonja
+Documento base para el desarrollo de la Beta / MVP
+3 de agosto de 2026
+
+Índice
+TOC \h \o "1-3"
+
+
+1. Resumen ejecutivo
+El proyecto consiste en crear un marketplace digital que conecta a empresas con acceso directo a lonjas de pescado y marisco (Galicia, Asturias y, a medio plazo, cualquier lonja del litoral español o europeo) con compradores finales. El catálogo abarca producto fresco y congelado.
+La estrategia de salida al mercado prioriza al consumidor particular (B2C) como palanca de crecimiento inicial —volumen, validación de producto y tracción de marca— para, en una segunda fase, escalar hacia distribuidores mayoristas y el canal HORECA (hostelería y restauración), donde el ticket medio y la recurrencia son mayores.
+El modelo de ingresos combina comisión por transacción (variable según volumen/segmento) con suscripción de acceso a la plataforma para las empresas vendedoras, generando una base de ingresos recurrente independiente del volumen transaccional.
+La Beta se plantea como un marketplace transaccional completo desde el primer momento: catálogo, pedido, pago y logística con cadena de frío integrada, no como un directorio de contacto. Esta decisión condiciona de forma directa la complejidad técnica, los plazos y el presupuesto de desarrollo, y se detalla en las secciones 5 y 8.
+2. Visión y propuesta de valor
+2.1 Visión
+Convertirnos en el canal digital de referencia para comprar pescado y marisco con trazabilidad de lonja de origen, acortando la cadena entre el mar y la mesa, tanto para el consumidor particular como para el profesional de la distribución y la hostelería.
+2.2 Propuesta de valor por perfil
+Perfil
+Problema que resolvemos
+Propuesta de valor
+Particular
+Difícil acceso a producto realmente fresco y de lonja fuera de zonas costeras; falta de transparencia de origen
+Producto con trazabilidad de lonja, variedad fresco/congelado, entrega a domicilio con cadena de frío garantizada
+Distribuidor / mayorista
+Prospección de proveedores dispersa, negociación manual, falta de visibilidad de precios de lonja
+Acceso agregado a múltiples vendedores, comparativa de precio y disponibilidad, pedidos recurrentes
+Hostelería / restauración
+Necesidad de producto fresco con entregas frecuentes y fiables, gestión de pedidos por teléfono/whatsapp
+Pedido recurrente programable, condiciones comerciales por volumen, factura centralizada
+Empresa vendedora (lonja/mariscadora)
+Canal de venta limitado a su zona o clientela histórica; poca digitalización
+Nuevo canal de venta directa, sin intermediarios tradicionales, con gestión de pedidos y cobro centralizados
+
+3. Modelo de negocio
+3.1 Segmentación y fases de mercado
+Fase 1 — B2C (particulares): foco prioritario de adquisición y crecimiento inicial. Objetivo: validar operativa logística, cadena de frío y experiencia de compra con volúmenes más pequeños y ciclos de decisión cortos.
+Fase 2 — B2B (distribuidores y HORECA): una vez validada la operativa logística y la base de empresas vendedoras, se activan condiciones comerciales específicas (precios por volumen, pedido recurrente, facturación centralizada, plazos de pago).
+Esta secuencia no implica construir dos plataformas: el modelo de datos y el catálogo deben diseñarse desde el inicio para soportar ambos perfiles de comprador, aunque la Beta lance primero la experiencia B2C.
+3.2 Actores del marketplace
+Comprador particular (B2C): compra puntual o recurrente, ticket medio bajo-medio, pago inmediato online.
+Comprador profesional (B2B): distribuidor, pescadería, restaurante/hostelería. Pedido recurrente, posible pago aplazado/factura.
+Empresa vendedora: empresa con acceso a lonja (rematante, mariscadora, cofradía, mayorista de lonja) que publica producto disponible.
+Plataforma (nosotros): gestiona el marketplace, cobra comisión/suscripción, coordina la logística o certifica a los operadores logísticos.
+Operador logístico de frío: transporte refrigerado/congelado, propio o subcontratado, con trazabilidad de temperatura.
+3.3 Fuentes de ingreso
+Fuente
+Descripción
+A quién se aplica
+Comisión por transacción
+Porcentaje sobre el importe de cada venta cerrada en la plataforma. Puede variar por categoría de producto (fresco vs. congelado) o por segmento (B2C vs. B2B)
+Empresa vendedora
+Suscripción de acceso
+Cuota periódica (mensual/anual) para que la empresa vendedora publique catálogo, acceda a analítica de ventas y gestione pedidos en la plataforma. Puede plantearse por niveles (básico / pro)
+Empresa vendedora
+(Opcional, a evaluar en V1)
+Cuota o coste de gestión logística si la plataforma organiza el transporte en lugar del vendedor
+Empresa vendedora y/o comprador
+
+Recomendación: definir el % de comisión y el importe de suscripción en función de un análisis de márgenes reales del sector (los márgenes en fresco son ajustados y sensibles a mermas). Sugerimos validar cifras concretas con 3-5 empresas vendedoras piloto antes de cerrar el pricing definitivo, en lugar de fijarlo a priori.
+3.4 Estructura de costes principal
+Desarrollo y mantenimiento tecnológico de la plataforma (web, apps, backend, integraciones de pago).
+Pasarela de pago y comisiones bancarias.
+Logística de frío: transporte refrigerado/congelado, embalaje isotermo, gestión de incidencias (roturas de cadena de frío).
+Adquisición de clientes (marketing performance, SEO/SEM, contenido).
+Soporte al cliente y gestión de incidencias/devoluciones (crítico en producto perecedero).
+Cumplimiento normativo: trazabilidad alimentaria, registros sanitarios, protección de datos.
+Estructura: equipo comercial de captación de empresas vendedoras, operaciones.
+
+4. Mercado y ámbito geográfico
+Ámbito inicial: lonjas de Galicia y Asturias como base de aprovisionamiento, con vocación de expansión a cualquier lonja del litoral español (Cantabria, País Vasco, Andalucía, etc.) y, a futuro, europeo.
+La expansión geográfica del lado del aprovisionamiento (más lonjas, más empresas vendedoras) puede avanzar más rápido que la expansión geográfica del lado de la demanda (zonas de entrega), ya que la logística de frío a domicilio es el principal factor limitante para escalar la entrega a particulares fuera de zonas próximas al origen.
+Recomendación para la Beta: acotar el área de entrega a particulares a una o dos provincias/zonas piloto (p. ej. Galicia) para poder controlar la operativa logística y la calidad de entrega antes de expandir geográficamente el reparto.
+5. Alcance funcional de la Beta / MVP
+Se confirma un marketplace transaccional completo: catálogo, pedido, pago y logística integrada. A continuación se desglosan los módulos necesarios.
+5.1 Módulo Empresa Vendedora
+Registro y verificación: alta de empresa, documentación (registro sanitario, número de lonja/rematante, IAE, IBAN), validación manual por la plataforma antes de publicar.
+Gestión de catálogo: alta de producto (especie, presentación fresco/congelado, formato, peso, precio, stock/disponibilidad diaria).
+Gestión de pedidos: recepción, confirmación, marcado de preparado para envío/recogida.
+Panel de ventas: histórico, facturación, comisiones aplicadas, liquidaciones.
+Gestión de disponibilidad diaria: el producto fresco depende de la lonja diaria — el sistema debe permitir actualizar stock/precio de forma ágil, idealmente con opción de carga rápida diaria (p. ej. plantilla o app simple).
+5.2 Módulo Comprador
+Registro particular (B2C): alta simple, datos de entrega, medios de pago.
+Catálogo y ficha de producto: especie, procedencia/lonja, fresco/congelado, formato, precio, disponibilidad, fotos.
+Buscador y filtros: por especie, categoría, fresco/congelado, zona de origen, precio, empresa vendedora.
+Carrito y checkout: posibilidad de comprar a un único vendedor o carrito multi-vendedor (a decidir, ver 5.5).
+Seguimiento de pedido: estado del pedido y de la entrega (preparado, en tránsito, entregado).
+Histórico de compra y recompra rápida.
+(Fase 2 – B2B) Condiciones comerciales por cliente, pedido recurrente/programado, factura centralizada, posible pago aplazado.
+5.3 Módulo de Pagos
+Pasarela de pago para tarjeta y métodos habituales (Bizum, etc. según mercado).
+Modelo de pago: cobro al comprador y liquidación posterior al vendedor descontando comisión (modelo marketplace estándar tipo "pay-in / pay-out").
+Gestión de reembolsos y disputas (crítico por ser producto perecedero: incidencias de calidad o rotura de cadena de frío deben poder resolverse con reembolso ágil).
+Facturación automática al comprador y liquidación/factura al vendedor.
+5.4 Módulo de Logística y Cadena de Frío
+Integración con transporte refrigerado/congelado (propio, subcontratado o marketplace de transportistas especializados).
+Registro de trazabilidad de temperatura durante el transporte (documental como mínimo en la Beta; sensorizada en fases posteriores).
+Definición de zonas y plazos de entrega (24h para fresco es lo habitual en el sector).
+Gestión de packaging isotermo y su coste asociado.
+Protocolo de incidencias: pedido no entregado a tiempo, rotura de cadena de frío, producto en mal estado.
+5.5 Decisión de diseño pendiente: carrito multi-vendedor
+Al ser un marketplace con múltiples empresas vendedoras, hay que decidir si un pedido puede incluir producto de varios vendedores a la vez (mejor experiencia de compra) o si cada pedido se limita a un único vendedor (logística de envío mucho más simple: un origen, una caja isoterma, una recogida).
+Recomendación: para la Beta, limitar cada pedido a un único vendedor. El carrito multi-vendedor implica fragmentar envíos, multiplicar costes de logística de frío y complicar la liquidación de pagos; es una optimización a abordar en V1 una vez validada la operativa.
+5.6 Módulo de Administración de Plataforma (interno)
+Alta y verificación de empresas vendedoras.
+Gestión de comisiones y planes de suscripción.
+Panel de operaciones: pedidos en curso, incidencias, logística.
+Reporting: ventas, GMV, comisiones generadas, altas de usuarios.
+Moderación de catálogo y atención de disputas.
+
+6. Requisitos no funcionales críticos
+Requisito
+Por qué es crítico en este negocio
+Trazabilidad de origen
+El pescado y marisco están sujetos a normativa de trazabilidad (origen, especie, zona de captura/producción) exigible en el etiquetado y la venta
+Cadena de frío
+Producto perecedero de alto riesgo sanitario; cualquier rotura de la cadena de frío puede suponer pérdida total del pedido y riesgo para la salud
+Gestión de stock en tiempo casi real
+La disponibilidad de producto fresco cambia a diario según la lonja; el catálogo no puede mostrar disponibilidad desactualizada
+Seguridad en el pago
+Cumplimiento PCI-DSS al procesar pagos con tarjeta; uso de pasarela certificada en lugar de gestión propia de datos de tarjeta
+Escalabilidad geográfica
+El modelo debe poder incorporar nuevas lonjas y zonas de entrega sin rediseño estructural
+Disponibilidad/uptime
+Una caída en horas de pedido (mañana, antes del corte de preparación diaria) impacta directamente en ventas del día
+
+7. Consideraciones legales y normativas (a validar con asesoría especializada)
+Este apartado señala las áreas normativas relevantes para que se validen con un asesor legal/sanitario especializado en el sector alimentario antes del lanzamiento; no sustituye asesoramiento legal.
+Trazabilidad alimentaria y etiquetado de productos de la pesca (denominación comercial, nombre científico, método de producción, zona de captura).
+Registro sanitario / RGSEAA de las empresas vendedoras y, en su caso, de la propia plataforma si interviene en la manipulación o el envasado.
+Normativa de transporte de productos refrigerados y congelados (cadena de frío, ATP si aplica a transporte internacional).
+Protección de datos (RGPD/LOPDGDD): datos de compradores, empresas vendedoras y pagos.
+Normativa de comercio electrónico (LSSI-CE): condiciones de contratación, derecho de desistimiento — con matices por tratarse de producto perecedero.
+Fiscalidad: IVA aplicable a productos frescos/congelados, facturación como marketplace (facturación en nombre propio vs. en nombre y por cuenta del vendedor).
+Responsabilidad civil/producto: definición contractual de responsabilidad ante incidencias de calidad entre plataforma, vendedor y operador logístico.
+8. Roadmap por fases
+Fase
+Objetivo
+Alcance principal
+Beta (MVP)
+Validar operativa y demanda en zona piloto
+Marketplace B2C completo (catálogo, pedido, pago, logística de frío) en 1-2 zonas geográficas piloto, pedido de un solo vendedor por pedido, empresas vendedoras seleccionadas y verificadas manualmente
+V1
+Escalar B2C y sentar bases B2B
+Ampliación geográfica, mejoras logísticas, primeras cuentas B2B (distribuidores/HORECA) con condiciones comerciales específicas, panel de analítica para vendedores
+V2
+Escalar B2B y optimizar operativa
+Pedido recurrente/programado, facturación centralizada B2B, posible carrito multi-vendedor, automatización de trazabilidad de temperatura
+Expansión
+Crecimiento geográfico y de catálogo
+Nuevas lonjas fuera de Galicia/Asturias, nuevas categorías, posible expansión internacional
+
+9. Métricas clave de éxito (KPIs)
+GMV (volumen bruto de mercancía transaccionado).
+Número de empresas vendedoras activas y tasa de retención de vendedores.
+Número de compradores activos y frecuencia de recompra.
+Ticket medio por segmento (B2C vs. B2B).
+Tasa de incidencias logísticas (roturas de cadena de frío, retrasos, devoluciones).
+Coste de adquisición de cliente (CAC) y CAC por segmento.
+Margen neto por transacción tras logística y comisiones de pago.
+10. Principales riesgos y mitigación
+Riesgo
+Mitigación propuesta
+Rotura de cadena de frío en reparto
+Packaging isotermo certificado, ventanas de entrega cortas, protocolo de incidencias con reembolso ágil
+Variabilidad diaria de disponibilidad/precio de lonja
+Herramienta ágil de actualización de catálogo para el vendedor; alertas de producto agotado
+Baja densidad de pedidos en zonas amplias (coste logístico alto)
+Acotar zona de entrega en Beta; evaluar puntos de recogida como alternativa al domicilio
+Dependencia de pocas empresas vendedoras piloto
+Captación activa de varias empresas antes del lanzamiento para evitar ruptura de catálogo
+Percepción de riesgo sanitario por parte del comprador particular
+Comunicación clara de trazabilidad de origen y certificaciones en la ficha de producto
+
+11. Orientación técnica para el equipo de desarrollo
+Este apartado no pretende cerrar decisiones de arquitectura, sino dar contexto de negocio al equipo de desarrollo para dimensionar la Beta.
+11.1 Piezas funcionales mínimas de la Beta
+Web (y/o app) de comprador: catálogo, checkout, seguimiento de pedido.
+Panel web de empresa vendedora: catálogo, pedidos, liquidaciones.
+Panel de administración interno.
+Integración con pasarela de pago con soporte de pagos a terceros (modelo marketplace / split payments).
+Integración o gestión operativa con transporte refrigerado (puede empezar siendo semi-manual en la Beta: la plataforma coordina con transportista mediante el panel de operaciones, sin integración API completa desde el primer día).
+Sistema de notificaciones (email/SMS/push) para estados de pedido.
+11.2 Recomendación de enfoque para la Beta
+Priorizar automatizar lo que condiciona la confianza del comprador (pago seguro, estado del pedido, trazabilidad de origen) y permitir procesos semi-manuales en back-office para lo que es operativamente complejo pero de bajo volumen al inicio (coordinación logística, verificación de vendedores). Esto permite lanzar antes y aprender con datos reales sin sobre-invertir en automatización que aún no es necesaria al volumen de una Beta.
+12. Próximos pasos sugeridos
+Cerrar naming, marca e identidad básica del proyecto.
+Seleccionar la zona geográfica piloto y captar 3-5 empresas vendedoras comprometidas para el lanzamiento.
+Validar con esas empresas el % de comisión y el importe de suscripción antes de cerrar el pricing.
+Definir el partner logístico de frío para la zona piloto (propio o subcontratado).
+Validar requisitos legales/sanitarios con asesoría especializada.
+Convertir este documento en especificación funcional detallada (historias de usuario, wireframes) para el equipo de desarrollo.
+Definir presupuesto y plazos de la Beta con el equipo de desarrollo en base al alcance de la sección 5.
