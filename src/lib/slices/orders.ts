@@ -1,6 +1,6 @@
 import { PAGOS, PEDIDOS, VALORACIONES, direccionPorId, vendedorPorId } from '@/data';
 import { COMISION_B2C_PCT } from '@/data/config';
-import { siguienteEstado } from '../estados';
+import { estadoPagoPara, siguienteEstado } from '../estados';
 import {
   calcularComision,
   calcularGastosEnvio,
@@ -102,7 +102,7 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
       id: `PAG-${pedido.id.slice(4)}`,
       pedidoId: pedido.id,
       importe: total,
-      estado: 'pagado',
+      estado: estadoPagoPara(pedido.estado),
       transaccionId: `tx_demo_${pedido.id.toLowerCase().replaceAll('-', '')}`,
       liquidacionVendedor: calcularLiquidacion(total, comisionImporte),
     };
@@ -125,28 +125,31 @@ export const createOrdersSlice: MareaSlice<OrdersSlice> = (set, get) => ({
   },
 
   advanceOrder: (pedidoId) => {
-    set((state) => ({
-      pedidos: state.pedidos.map((pedido) => {
-        if (pedido.id !== pedidoId) return pedido;
-        const siguiente = siguienteEstado(pedido.estado);
-        if (!siguiente) return pedido;
-        return {
-          ...pedido,
-          estado: siguiente,
-          historialEstados: [
-            ...pedido.historialEstados,
-            { estado: siguiente, fecha: new Date().toISOString() },
-          ],
-        };
-      }),
-      pagos: state.pagos.map((pago) => {
-        if (pago.pedidoId !== pedidoId) return pago;
-        const pedido = state.pedidos.find((p) => p.id === pedidoId);
-        const siguiente = pedido ? siguienteEstado(pedido.estado) : null;
-        if (siguiente !== 'entregado') return pago;
-        return { ...pago, estado: 'liquidado' };
-      }),
-    }));
+    set((state) => {
+      const actual = state.pedidos.find((p) => p.id === pedidoId);
+      const siguiente = actual ? siguienteEstado(actual.estado) : null;
+      if (!siguiente) return {};
+
+      return {
+        pedidos: state.pedidos.map((pedido) =>
+          pedido.id === pedidoId
+            ? {
+                ...pedido,
+                estado: siguiente,
+                historialEstados: [
+                  ...pedido.historialEstados,
+                  { estado: siguiente, fecha: new Date().toISOString() },
+                ],
+              }
+            : pedido,
+        ),
+        // El pago acompaña al pedido en TODOS los saltos, con la misma tabla que
+        // usan los datos seed: nunca se queda desfasado a mitad del ciclo.
+        pagos: state.pagos.map((pago) =>
+          pago.pedidoId === pedidoId ? { ...pago, estado: estadoPagoPara(siguiente) } : pago,
+        ),
+      };
+    });
   },
 
   addReview: ({ pedidoId, puntuacion, comentario, productoId }) => {

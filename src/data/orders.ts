@@ -1,4 +1,4 @@
-import { SECUENCIA_ESTADOS, indiceEstado } from '@/lib/estados';
+import { SECUENCIA_ESTADOS, estadoPagoPara, indiceEstado } from '@/lib/estados';
 import {
   calcularComision,
   calcularGastosEnvio,
@@ -147,18 +147,11 @@ const SEEDS: SeedPedido[] = [
 /** 5 pedidos seed: los 4 estados representados y 2 entregados con valoración. */
 export const PEDIDOS: Pedido[] = SEEDS.map(construir);
 
-const ESTADO_PAGO = {
-  confirmado: 'pagado',
-  preparando: 'pendiente_liquidacion',
-  en_camino: 'pendiente_liquidacion',
-  entregado: 'liquidado',
-} as const satisfies Record<EstadoPedido, Pago['estado']>;
-
 export const PAGOS: Pago[] = PEDIDOS.map((pedido, i) => ({
   id: `PAG-2026-${String(i + 1).padStart(4, '0')}`,
   pedidoId: pedido.id,
   importe: pedido.total,
-  estado: ESTADO_PAGO[pedido.estado],
+  estado: estadoPagoPara(pedido.estado),
   transaccionId: `tx_demo_${pedido.id.toLowerCase().replaceAll('-', '')}`,
   liquidacionVendedor: calcularLiquidacion(pedido.total, pedido.comisionImporte),
 }));
