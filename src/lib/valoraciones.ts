@@ -26,8 +26,9 @@ export interface NotaVendedor {
 /**
  * Combina el histórico del dato maestro con las valoraciones creadas durante la
  * demo: (media × num + suma de las nuevas) / (num + nuevas). Se redondea a 2
- * decimales, no a 1: con cientos de valoraciones detrás, una nueva mueve la nota
- * en centésimas y a 1 decimal el efecto de valorar sería invisible en pantalla.
+ * decimales, no a 1: incluso con el histórico a escala de demo (ver
+ * `src/data/vendors.ts`), una valoración nueva mueve la nota en centésimas, y a
+ * 1 decimal el efecto de valorar sería invisible en pantalla.
  */
 export function notaVendedor(vendedor: Vendedor, valoraciones: Valoracion[]): NotaVendedor {
   const nuevas = valoraciones.filter(
