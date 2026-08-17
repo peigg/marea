@@ -24,6 +24,7 @@ export default function CheckoutPage() {
   const [direccionId, setDireccionId] = useState(direccionPredeterminada().id);
   const [franja, setFranja] = useState<string>(FRANJAS_HORARIAS[0]);
   const [pagando, setPagando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!hidratado) {
     return (
@@ -48,13 +49,32 @@ export default function CheckoutPage() {
     );
   }
 
+  /** Nombre comercial del producto que bloquea el cobro, para nombrarlo en el aviso. */
+  const nombreDe = (productoId: string) =>
+    resumen.lineas.find((l) => l.producto.id === productoId)?.producto.nombreComercial ??
+    'Un producto del carrito';
+
   const pagar = () => {
+    setError(null);
     setPagando(true);
-    const pedido = checkout(direccionId, franja);
-    if (pedido) {
-      router.push(`/confirmacion/${pedido.id}`);
+    const resultado = checkout(direccionId, franja);
+
+    if (resultado.ok) {
+      router.push(`/confirmacion/${resultado.pedido.id}`);
+      return;
+    }
+
+    setPagando(false);
+    if (resultado.motivo === 'sin_stock') {
+      setError(
+        `${nombreDe(resultado.productoId)} ya no tiene stock suficiente. Ajusta la cantidad en el carrito y vuelve a intentarlo.`,
+      );
+    } else if (resultado.motivo === 'no_disponible' || resultado.motivo === 'producto_desconocido') {
+      setError(
+        `${nombreDe(resultado.productoId)} ha dejado de estar a la venta hoy. Quítalo del carrito para seguir.`,
+      );
     } else {
-      setPagando(false);
+      setError('No hemos podido cerrar el pedido. Revisa el carrito y la dirección de entrega.');
     }
   };
 
@@ -135,9 +155,22 @@ export default function CheckoutPage() {
 
       <CheckoutSummary resumen={resumen} />
 
-      <Button ancho tamano="lg" onClick={pagar} disabled={pagando}>
-        {pagando ? 'Procesando…' : `Pagar ${eur(resumen.total)}`}
-      </Button>
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-peligro">
+          {error}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <Button ancho tamano="lg" onClick={pagar} disabled={pagando}>
+          {pagando ? 'Procesando…' : `Pagar ${eur(resumen.total)}`}
+        </Button>
+        {error && (
+          <ButtonLink href="/carrito" variante="fantasma" ancho>
+            Volver al carrito
+          </ButtonLink>
+        )}
+      </div>
     </div>
   );
 }

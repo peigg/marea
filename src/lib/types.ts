@@ -92,6 +92,20 @@ export type ResultadoAddToCart =
     }
   | { ok: false; motivo: 'sin_stock' | 'no_disponible' | 'producto_desconocido' };
 
+/**
+ * Resultado de `checkout`. La disponibilidad y el stock se revalidan contra el
+ * catálogo al cerrar el pedido (pueden haber cambiado desde que se llenó el
+ * carrito), y el motivo llega a la UI para poder señalar el producto culpable.
+ */
+export type ResultadoCheckout =
+  | { ok: true; pedido: Pedido }
+  | { ok: false; motivo: 'carrito_vacio' | 'direccion_desconocida' }
+  | {
+      ok: false;
+      motivo: 'sin_stock' | 'no_disponible' | 'producto_desconocido';
+      productoId: string;
+    };
+
 /** Alta de producto desde el panel vendedor: el store pone `id` y `vendedorId`. */
 export type NuevoProducto = Omit<Producto, 'id' | 'vendedorId'>;
 
