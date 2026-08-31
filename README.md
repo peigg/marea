@@ -1,6 +1,8 @@
 # MAREA
 
-A clickable demo of a seafood marketplace with fish-market (lonja) traceability, covering the full flow on two surfaces: a mobile-first buyer app (5 tabs, from catalog to delivered order) and a desktop vendor panel (catalog, incoming orders, sales with settlement). Built as pre-sales material to show stakeholders the experience before committing budget to a real build. Deployed on Vercel.
+A clickable demo of a seafood marketplace with fish-market (lonja) traceability, covering the full flow on two surfaces: a mobile-first buyer app (5 tabs, from catalog to delivered order) and a desktop vendor panel (catalog, incoming orders, sales with settlement). Built as pre-sales material to show stakeholders the experience before committing budget to a real build.
+
+Live demo: [marea-flame.vercel.app](https://marea-flame.vercel.app)
 
 The demo is the visible part. The repository is the actual case study: it documents a multi-agent working method (a plan with formal acceptance criteria written before the code, parallel writers in git worktrees, blind adversarial reviewers) executed start to finish in one afternoon. See "The method" and "Where to look in the history" below.
 
